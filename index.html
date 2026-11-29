@@ -664,6 +664,67 @@ if(CONTACT){
 srcNote="Data snapshot of "+dstr(SNAPSHOT_DATE)+".";
 build(SNAPSHOT);
 if(SHEET_ID){refresh();setInterval(refresh,REFRESH_MIN*60000);}
+
+/* =========================================================
+   CHRISTMAS EFFECT — switches on and off by date, no editing needed.
+   Runs from XMAS_FROM to the end of XMAS_TO, then removes itself.
+   (To remove it permanently, delete this whole block.)
+   ========================================================= */
+const XMAS_FROM="2026-11-29", XMAS_TO="2026-12-31";
+const xmasOn=()=>{const n=new Date();return n>=new Date(XMAS_FROM+"T00:00:00")&&n<=new Date(XMAS_TO+"T23:59:59");};
+(function xmas(){
+  if(!xmasOn()||reduce)return;
+  const st=document.createElement("style");
+  st.textContent=`#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+  #santa{position:fixed;top:17vh;left:0;z-index:16;pointer-events:none;white-space:nowrap;font-size:clamp(34px,6vw,58px);line-height:1;transform:translate3d(110vw,0,0);filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+  #santa small{font-size:.45em;opacity:.8;margin-left:.3em}
+  #santa.fly{animation:santaFly 17s linear forwards}
+  @keyframes santaFly{0%{transform:translate3d(110vw,0,0) rotate(-2deg)}25%{transform:translate3d(75vw,-26px,0) rotate(2deg)}50%{transform:translate3d(40vw,10px,0) rotate(-2deg)}75%{transform:translate3d(8vw,-22px,0) rotate(2deg)}100%{transform:translate3d(-360px,4px,0) rotate(-2deg)}}
+  .lw{position:relative;display:inline-block;line-height:0}
+  .lw .hat{position:absolute;left:-9px;top:-15px;width:30px;height:auto;z-index:3;transform:rotate(-16deg);transform-origin:bottom center;pointer-events:none;animation:hatSway 4s ease-in-out infinite}
+  @keyframes hatSway{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(-9deg)}}`;
+  document.head.appendChild(st);
+
+  /* santa hat on the header logo */
+  const lg=document.querySelector("nav .logo");
+  const hat='<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 46C10 22 30 6 52 10c-6 12-6 24 6 36Z" fill="#D7263D"/><rect x="2" y="42" width="60" height="12" rx="6" fill="#fff" stroke="#cfd6dd"/><circle cx="52" cy="10" r="7" fill="#fff" stroke="#cfd6dd"/></svg>';
+  let wrap=null;
+  if(lg){wrap=document.createElement("span");wrap.className="lw";lg.parentNode.insertBefore(wrap,lg);wrap.appendChild(lg);wrap.insertAdjacentHTML("beforeend",hat);}
+
+  /* snow */
+  const cv=document.createElement("canvas");cv.id="snow";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);
+  const cx=cv.getContext("2d"),dq=matchMedia("(prefers-color-scheme:dark)"),dpr=Math.min(devicePixelRatio||1,2);
+  let W=0,H=0,flakes=[],raf=0;
+  const mk=init=>({x:Math.random()*W,y:init?Math.random()*H:-10,r:1.3+Math.random()*3.1,v:.35+Math.random()*.9,a:Math.random()*6.28,s:.006+Math.random()*.014});
+  function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(Math.min(110,W/13));while(flakes.length<n)flakes.push(mk(true));flakes.length=n;}
+  function tick(){
+    cx.clearRect(0,0,W,H);
+    cx.fillStyle=dq.matches?"rgba(255,255,255,.85)":"rgba(80,125,175,.55)";
+    cx.beginPath();
+    for(const f of flakes){
+      f.a+=f.s;f.y+=f.v*(.5+f.r*.28);f.x+=Math.sin(f.a)*.45;
+      if(f.y>H+8){Object.assign(f,mk(false));}
+      if(f.x>W+8)f.x=-8;else if(f.x<-8)f.x=W+8;
+      cx.moveTo(f.x+f.r,f.y);cx.arc(f.x,f.y,f.r,0,6.283);
+    }
+    cx.fill();raf=requestAnimationFrame(tick);
+  }
+  size();addEventListener("resize",size);tick();
+
+  /* santa */
+  const sa=document.createElement("div");sa.id="santa";sa.setAttribute("aria-hidden","true");sa.innerHTML='🎅🛷<small>✨ Merry Christmas</small>';document.body.appendChild(sa);
+  const fly=()=>{if(!xmasOn())return;sa.classList.remove("fly");void sa.offsetWidth;sa.classList.add("fly");};
+  const t1=setTimeout(fly,5000),t2=setInterval(fly,40000);
+
+  /* auto-remove after the end date */
+  const t3=setInterval(()=>{
+    if(xmasOn())return;
+    cancelAnimationFrame(raf);clearTimeout(t1);clearInterval(t2);clearInterval(t3);removeEventListener("resize",size);
+    cv.remove();sa.remove();st.remove();
+    if(wrap){wrap.querySelector(".hat").remove();wrap.parentNode.insertBefore(lg,wrap);wrap.remove();}
+  },60000);
+})();
 </script>
 </body>
 </html>
