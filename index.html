@@ -72,9 +72,27 @@ nav.menu .logo .l-light{display:none}nav.menu .logo .l-dark{display:block}
 .scroll b{display:block;width:1px;height:46px;background:var(--line);position:relative;overflow:hidden}
 .scroll b::after{content:"";position:absolute;inset:0;background:var(--accent);animation:drip 2.2s ease-in-out infinite}
 @keyframes drip{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
-.trace{position:absolute;left:0;right:0;top:12%;height:34%;width:100%;pointer-events:none}
-.trace path{fill:none;stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 3.2s .5s cubic-bezier(.5,0,.2,1) forwards}
+.tracebox{position:absolute;left:0;right:0;top:12%;height:34%;pointer-events:none}
+.trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.trace path,.trace line{vector-effect:non-scaling-stroke}
+.trace .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 7;opacity:.9}
+.trace .line{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 3.2s .5s cubic-bezier(.5,0,.2,1) forwards,breathe 5s 4s ease-in-out infinite}
+.trace .area{fill:url(#ta);opacity:0;animation:fadeIn 1.8s 2.4s forwards}
+.trace .pulse{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:.07 1.07;stroke-dashoffset:.07;opacity:0;animation:pulse 5.5s 3.8s cubic-bezier(.45,0,.3,1) infinite}
 @keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes pulse{0%{stroke-dashoffset:.07;opacity:0}8%{opacity:1}88%{opacity:1}100%{stroke-dashoffset:-1;opacity:0}}
+.scan{position:absolute;top:-10%;bottom:-6%;left:0;width:1px;background:linear-gradient(transparent,var(--accent) 50%,transparent);opacity:0;animation:scan 11s 4s linear infinite}
+@keyframes scan{0%{left:0;opacity:0}6%{opacity:.5}94%{opacity:.5}100%{left:100%;opacity:0}}
+.tdot{position:absolute;right:0;top:90%;width:10px;height:10px;margin:-5px -5px 0 0;border-radius:50%;background:var(--accent);opacity:0;animation:fadeIn .6s 3.5s forwards}
+.tdot::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--accent);animation:ring 2.6s 4s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(4.2);opacity:0}}
+.tlabel{position:absolute;right:18px;top:90%;transform:translateY(-190%);font-size:12px;color:var(--mute);white-space:nowrap;opacity:0;animation:fadeIn .8s 4s forwards}
+.tlabel b{color:var(--gain);font-weight:600}
+.hero::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:96px;height:1px;background:var(--line)}
+.hero .corner{position:absolute;top:84px;width:11px;height:11px;border-top:1px solid var(--mute);opacity:.7}
+.hero .corner.l{left:var(--pad);border-left:1px solid var(--mute)}.hero .corner.r{right:var(--pad);border-right:1px solid var(--mute)}
 
 /* sections */
 section{padding-block:clamp(80px,12vw,180px)}
@@ -223,7 +241,7 @@ footer p{max-width:80ch}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .rv{opacity:1;transform:none}.hero h1 span i{transform:none}.trace path{stroke-dashoffset:0}
+  .rv,.tdot,.tlabel,.trace .area{opacity:1}.rv{transform:none}.hero h1 span i{transform:none}.trace .line{stroke-dashoffset:0}.trace .pulse,.scan{display:none}
 }
 </style>
 </head>
@@ -238,7 +256,17 @@ footer p{max-width:80ch}
 </nav>
 
 <header class="hero wrap" id="top">
-  <svg class="trace" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path id="tracePath" pathLength="1" d="M0 290 L1000 290"/></svg>
+  <span class="corner l"></span><span class="corner r"></span>
+  <div class="tracebox" aria-hidden="true">
+    <svg class="trace" viewBox="0 0 1000 300" preserveAspectRatio="none">
+      <defs><linearGradient id="ta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.2"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>
+      <line class="grid" x1="0" x2="1000" y1="75" y2="75"/><line class="grid" x1="0" x2="1000" y1="150" y2="150"/><line class="grid" x1="0" x2="1000" y1="225" y2="225"/>
+      <path class="area" id="traceArea" d="M0 300 L1000 300 Z"/>
+      <path class="line" id="tracePath" pathLength="1" d="M0 290 L1000 290"/>
+      <path class="pulse" id="tracePulse" pathLength="1" d="M0 290 L1000 290"/>
+    </svg>
+    <div class="scan"></div><div class="tdot" id="tdot"></div><div class="tlabel" id="tlabel"></div>
+  </div>
   <h1><span><i>Every account.</i></span><span><i>Every result.</i></span></h1>
   <div class="hero-meta">
     <p>A documented record of GFX Trading flip accounts — each account anonymised, each result traceable to MT5 evidence.</p>
@@ -446,20 +474,24 @@ function build(raw){
   $("#stats").innerHTML=cells.map(c=>`<div class="stat rv"><div class="v ${c[2]||""}">${c[0]}</div><div class="l">${c[1]}</div></div>`).join("");
   $("#statNote").textContent="Flip accounts only."+
     (T.unreported?` ${T.unreported} in-progress account${T.unreported>1?"s have":" has"} no balance reported yet and ${T.unreported>1?"are":"is"} counted at $0 until one is entered, as in the tracker sheet.`:"");
-  document.querySelectorAll("[data-count]").forEach(el=>{el.dataset.to=T[el.dataset.count];if(el.closest(".in"))count(el);});
+  document.querySelectorAll("[data-count]").forEach(el=>{el.textContent=(+T[el.dataset.count]).toFixed(+el.dataset.dec||0);});
+  document.querySelectorAll("[data-count],.stat .v").forEach(el=>{el.dataset.final=el.textContent;ioN.observe(el);});
   trace();render();observe();
   if($("#panel").classList.contains("on"))openPanel(Math.min(cur,view.length-1));
   $("#src").textContent=srcNote;
 }
 
 function trace(){
-  const pts=A.filter(a=>a.profit!==null).map(a=>({t:(a.state==="closed"&&a.end?D(a.end):today).getTime(),p:a.profit})).sort((a,b)=>a.t-b.t);
+  const pts=A.map(a=>({t:(a.state==="closed"&&a.end?D(a.end):today).getTime(),p:a.profit===null?-a.deposit:a.profit})).sort((a,b)=>a.t-b.t);
   if(pts.length<2)return;
   let c=0;const cum=pts.map(p=>({t:p.t,v:(c+=p.p)}));
   const t0=D(A[0].start).getTime(),t1=cum[cum.length-1].t,vmax=Math.max(...cum.map(p=>p.v),1);
-  let d="M0 290";
-  cum.forEach(p=>{const x=((p.t-t0)/(t1-t0||1))*1000,y=290-(Math.max(p.v,0)/vmax)*270;d+=` L${x.toFixed(1)} ${y.toFixed(1)}`;});
-  $("#tracePath").setAttribute("d",d);
+  let d="M0 290",yEnd=290;
+  cum.forEach(p=>{const x=((p.t-t0)/(t1-t0||1))*1000,y=290-(Math.max(p.v,0)/vmax)*270;yEnd=y;d+=` L${x.toFixed(1)} ${y.toFixed(1)}`;});
+  $("#tracePath").setAttribute("d",d);$("#tracePulse").setAttribute("d",d);
+  $("#traceArea").setAttribute("d",d+" L1000 300 L0 300 Z");
+  $("#tdot").style.top=(yEnd/300*100)+"%";$("#tlabel").style.top=(yEnd/300*100)+"%";
+  $("#tlabel").innerHTML=`Net profit <b>${usd(cum[cum.length-1].v)}</b>`;
 }
 
 function chips(el,opts,get,set){
@@ -556,15 +588,30 @@ links.onclick=e=>{if(e.target.tagName==="A"){document.body.style.overflow="";lin
 
 /* ---------- reveal + count-up ---------- */
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function count(el){
-  const to=+el.dataset.to,dec=+el.dataset.dec||0;
-  if(reduce){el.textContent=to.toFixed(dec);return;}
+/* count-up: replays every time the numbers scroll back into view */
+function animateNum(el){
+  const fin=el.dataset.final;if(fin==null)return;
+  cancelAnimationFrame(el._r);
+  if(reduce){el.textContent=fin;return;}
+  const re=/(#?)(\d[\d,]*\.?\d*)/g,toks=[];let m;
+  while((m=re.exec(fin)))toks.push({i:m.index,len:m[0].length,skip:m[1]==="#",n:parseFloat(m[2].replace(/,/g,"")),dec:(m[2].split(".")[1]||"").length,comma:m[2].includes(",")});
   const t0=performance.now(),Dur=1800;
-  (function f(t){const p=Math.min(1,(t-t0)/Dur),e=1-Math.pow(1-p,4);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(f);})(t0);
+  (function f(t){
+    const p=Math.min(1,(t-t0)/Dur),e=1-Math.pow(1-p,4);
+    let out="",last=0;
+    toks.forEach(k=>{
+      const s=fin.slice(k.i,k.i+k.len),hash=s[0]==="#"?"#":"",body=s.replace("#","");
+      out+=fin.slice(last,k.i)+hash+(k.skip?body:(k.n*e).toLocaleString("en-US",{minimumFractionDigits:k.dec,maximumFractionDigits:k.dec,useGrouping:k.comma}));
+      last=k.i+k.len;
+    });
+    el.textContent=p<1?out+fin.slice(last):fin;
+    if(p<1)el._r=requestAnimationFrame(f);
+  })(t0);
 }
+const ioN=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)animateNum(x.target);else{cancelAnimationFrame(x.target._r);x.target.textContent=x.target.dataset.final;}}),{threshold:.6});
 const io=new IntersectionObserver(es=>es.forEach(x=>{
   if(!x.isIntersecting)return;x.target.classList.add("in");
-  x.target.querySelectorAll("[data-count]").forEach(count);io.unobserve(x.target);
+  io.unobserve(x.target);
 }),{threshold:.15});
 function observe(){document.querySelectorAll(".rv:not(.in),.rc:not(.in)").forEach(el=>io.observe(el));}
 
