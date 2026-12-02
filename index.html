@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E8EBEE">
+<script>(function(){var t;try{t=localStorage.getItem("gfx-theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();</script>
 <title>GFX Trading — Performance Archive</title>
 <meta name="description" content="A documented record of GFX Trading account management results: flip accounts, with MT5 evidence.">
 <link rel="icon" type="image/png" href="Images/favicon.png">
@@ -20,11 +23,21 @@
   --body:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;
   --pad:clamp(20px,5vw,72px);
 }
-@media (prefers-color-scheme:dark){:root{--paper:#0F1215;--paper2:#171B20;--ink:#E8EBEE;--mute:#8C95A0;--line:#2A3037;--accent:#3FD47A;--gain:#3FD47A;--on-accent:#06130A;--loss:#E0685B}}
+:root[data-theme="dark"]{--paper:#0F1215;--paper2:#171B20;--ink:#E8EBEE;--mute:#8C95A0;--line:#2A3037;--accent:#3FD47A;--gain:#3FD47A;--on-accent:#06130A;--loss:#E0685B;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body{transition:background-color .45s,color .45s}
 a{color:inherit}
+.navr{display:flex;align-items:center;gap:22px}
+.themebtn{position:relative;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.1,1),border-color .3s}
+.themebtn:hover{transform:rotate(25deg);border-color:var(--accent)}
+.themebtn svg{grid-area:1/1;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .6s cubic-bezier(.2,.8,.1,1),opacity .4s}
+.themebtn .sun{opacity:0;transform:rotate(-70deg) scale(.4)}
+:root[data-theme="dark"] .themebtn .sun{opacity:1;transform:none}
+:root[data-theme="dark"] .themebtn .moon{opacity:0;transform:rotate(70deg) scale(.4)}
+nav.menu .themebtn{color:var(--paper);border-color:rgba(128,128,128,.45)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .wrap{padding-inline:var(--pad);max-width:1500px;margin:auto}
 .demo{background:var(--accent);color:#fff;font-size:13px;padding:8px var(--pad);text-align:center}
@@ -45,9 +58,9 @@ nav.menu::before{opacity:0}
 @keyframes logoIn{from{clip-path:inset(0 100% 0 0);opacity:0;transform:translateX(-14px)}to{clip-path:inset(0);opacity:1;transform:none}}
 @keyframes glint{0%,60%{background-position:160% 0}100%{background-position:-60% 0}}
 footer .logo img{height:54px}
-@media (prefers-color-scheme:dark){.logo .l-light{display:none}.logo .l-dark{display:block}}
+:root[data-theme="dark"] .logo .l-light{display:none}:root[data-theme="dark"] .logo .l-dark{display:block}
 nav.menu .logo .l-light{display:none}nav.menu .logo .l-dark{display:block}
-@media (prefers-color-scheme:dark){nav.menu .logo .l-light{display:block}nav.menu .logo .l-dark{display:none}}
+:root[data-theme="dark"] nav.menu .logo .l-light{display:block}:root[data-theme="dark"] nav.menu .logo .l-dark{display:none}
 .links{display:flex;gap:28px;font-size:14px}
 .links a{color:inherit}
 .links a{text-decoration:none;opacity:.85}.links a:hover{opacity:1}
@@ -254,9 +267,12 @@ footer p{max-width:80ch}
 
 <nav id="nav">
   <a class="logo" href="#top" aria-label="GFX Trading, back to top"><img class="l-light" data-logo="light" alt="GFX" width="440" height="190"><img class="l-dark" data-logo="dark" alt="" width="440" height="190"></a>
-  <button class="burger" id="burger" aria-expanded="false" aria-controls="links">Menu</button>
-  <div class="links" id="links">
+  <div class="navr">
+    <div class="links" id="links">
     <a href="#overview">Overview</a><a href="#accounts">Accounts</a><a href="#plan">Plan</a><a href="#method">Method</a><a href="#contact">Contact</a>
+  </div>
+    <button class="themebtn" id="themeBtn" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="links">Menu</button>
   </div>
 </nav>
 
@@ -679,6 +695,17 @@ async function refresh(){
     $("#src").textContent=srcNote;
   }
 }
+
+/* ---------- theme switch (remembered in the browser) ---------- */
+const root=document.documentElement,tbtn=$("#themeBtn");
+function setTheme(t,save){
+  root.dataset.theme=t;tbtn.setAttribute("aria-pressed",t==="dark");
+  tbtn.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme");
+  document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#0F1215":"#E8EBEE";
+  if(save){try{localStorage.setItem("gfx-theme",t)}catch(e){}}
+}
+setTheme(root.dataset.theme==="dark"?"dark":"light",false);
+tbtn.onclick=()=>setTheme(root.dataset.theme==="dark"?"light":"dark",true);
 
 /* ---------- init ---------- */
 $("#today").textContent=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
