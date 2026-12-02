@@ -131,6 +131,45 @@ h2{font:300 clamp(34px,5.5vw,84px)/.98 var(--display);letter-spacing:-.035em;max
 .stats.s4{grid-template-columns:repeat(4,1fr)}
 .stats.s4 .stat:nth-child(n){padding-left:24px;border-left:1px solid var(--line)}
 .stats.s4 .stat:first-child{padding-left:0;border-left:0}
+.stat .v.neg{color:var(--loss)}
+#wins{padding-bottom:clamp(40px,6vw,90px)}
+.wall{margin-top:64px;overflow:hidden;opacity:0;transition:opacity 1.2s ease;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);padding-block:14px 26px}
+.wall.on{opacity:1}
+.wtrack{display:flex;width:max-content;animation:wmove var(--dur,60s) linear infinite}
+.wall:hover .wtrack,.wall:focus-within .wtrack{animation-play-state:paused}
+@keyframes wmove{to{transform:translateX(var(--shift,-50%))}}
+.wc{flex:none;width:340px;margin-right:18px;text-align:left;display:flex;flex-direction:column;gap:12px;padding:18px;background:var(--paper2);border:1px solid var(--line);border-radius:6px;color:inherit;font:inherit;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.1,1),border-color .3s,box-shadow .5s}
+.wc:hover,.wc:focus-visible{transform:translateY(-8px);border-color:var(--accent);box-shadow:0 26px 44px -26px rgba(10,14,30,.55),0 0 0 1px var(--accent)}
+.wc .wh{display:flex;justify-content:space-between;align-items:center}
+.wc .wn{font:500 20px var(--display);letter-spacing:-.02em}
+.wc .wt{font-size:13.5px;color:var(--mute)}
+.wc .wimg{height:210px;background:#0B0E11;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;overflow:hidden}
+.wc .wimg img{max-width:100%;max-height:100%;object-fit:contain;display:block;transition:transform .8s cubic-bezier(.2,.8,.1,1)}
+.wc:hover .wimg img{transform:scale(1.05)}
+.wc .wf{display:flex;flex-wrap:wrap;gap:8px}
+.wc .wf span{font:500 12.5px var(--body);border:1px solid var(--line);padding:4px 10px;border-radius:99px;background:var(--paper)}
+.wc .wf .g{color:var(--gain);border-color:var(--gain)}
+@media(max-width:560px){.wc{width:286px}.wc .wimg{height:180px}}
+.clist{margin-top:44px;border-top:2px solid var(--ink)}
+.crow{display:grid;grid-template-columns:120px 1fr 110px 130px 90px 74px;gap:18px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.crow.h{padding:12px 0;font-size:12.5px;color:var(--mute)}
+.crow .cn{font:500 22px var(--display);letter-spacing:-.02em}
+.crow .num{font:500 18px var(--display);letter-spacing:-.01em}
+.crow .num.pos{color:var(--gain)}.crow .num.neg{color:var(--loss)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--paper2);color:var(--ink);font:500 12.5px var(--body);padding:4px 10px;border-radius:99px;cursor:pointer;transition:background .3s,color .3s,border-color .3s,transform .3s}
+.chip.win{border-color:var(--gain);color:var(--gain)}.chip.lose{border-color:var(--loss);color:var(--loss)}.chip.live{border-style:dashed;border-color:var(--accent);color:var(--accent)}
+.chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-2px)}
+.bdg{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;justify-self:end;white-space:nowrap}
+.bdg.best{background:var(--gain);color:var(--on-accent)}.bdg.worst{background:var(--loss);color:#fff}
+.crow.isbest{box-shadow:inset 3px 0 0 var(--gain);padding-left:14px}.crow.isworst{box-shadow:inset 3px 0 0 var(--loss);padding-left:14px}
+.crow .num::before{display:none}
+@media(max-width:820px){
+  .crow.h{display:none}
+  .crow{grid-template-columns:repeat(3,1fr);gap:12px 14px}
+  .crow .cn{grid-column:1/3}.crow .bdg{grid-column:3;grid-row:1}.chips{grid-column:1/-1}
+  .crow .num::before{display:block;content:attr(data-l);font:400 12px var(--body);color:var(--mute);margin-bottom:2px}
+}
 .card .cid b{color:var(--ink);font-weight:600}.panel .sub b{color:var(--ink);font-weight:600}
 @media(max-width:820px){.stats.s4{grid-template-columns:1fr 1fr}.stats.s4 .stat:nth-child(n){padding-left:0;border-left:0}.stats.s4 .stat:nth-child(2n){padding-left:20px;border-left:1px solid var(--line)}}
 .cats{display:grid;grid-template-columns:1fr 1fr;margin-top:70px}
@@ -259,7 +298,7 @@ footer p{max-width:80ch}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .rv,.tdot,.tlabel,.trace .area{opacity:1}.rv{transform:none}.hero h1 span i{transform:none}.trace .line{stroke-dashoffset:0}.trace .pulse,.scan{display:none}
+  .wall{overflow-x:auto;-webkit-mask-image:none;mask-image:none;opacity:1}.rv,.tdot,.tlabel,.trace .area{opacity:1}.rv{transform:none}.hero h1 span i{transform:none}.trace .line{stroke-dashoffset:0}.trace .pulse,.scan{display:none}
 }
 </style>
 </head>
@@ -296,6 +335,15 @@ footer p{max-width:80ch}
 </header>
 
 <main>
+<section id="wins" hidden>
+  <div class="wrap">
+    <div class="kicker rv">Results wall</div>
+    <h2 class="rv">Straight from the terminal.</h2>
+    <p class="lede rv">Profit screenshots taken from live MT5 accounts. Hover to pause, tap a card to open the full record.</p>
+  </div>
+  <div class="wall" id="wall" aria-label="MT5 profit screenshots"><div class="wtrack" id="wtrack"></div></div>
+</section>
+
 <section id="overview" class="wrap">
   <div class="kicker rv">Overview</div>
   <h2 class="rv">The record, in total.</h2>
@@ -308,6 +356,10 @@ footer p{max-width:80ch}
   <div class="kicker rv" style="margin-top:70px">Clients</div>
   <div class="stats s4" id="clientStats" style="margin-top:0"></div>
   <p class="note" id="clientNote"></p>
+  <div class="kicker rv" style="margin-top:70px">Client by client</div>
+  <div class="stats s4" id="clientHl" style="margin-top:0"></div>
+  <div class="clist" id="clientList"></div>
+  <p class="note">Net result is final (or current) balance minus deposit, added up across the client's accounts. Tap an account number to open its record.</p>
 </section>
 
 <section id="accounts" class="wrap">
@@ -434,7 +486,7 @@ const SNAPSHOT = {
   ["2026-11-23","2026-11-23","C",50,0],["2026-11-23","2026-11-23","C",50,0],
   ["2026-11-26","2026-11-30","C",50,0],
   ["2026-11-30","2026-12-02","C",50,0],["2026-11-30","2026-12-02","C",50,0],
-  ["2026-12-01",null,"O",50,235.06]],
+  ["2026-12-01",null,"O",50,356.31]],
  normal:[]
 };
 
@@ -516,11 +568,31 @@ function build(raw){
     [usd(share),"Client profit share: "+Math.round(CLIENT_SHARE*100)+"% of net profit",share>0?"pos":""]];
   $("#clientStats").innerHTML=ccells.map(c=>`<div class="stat rv"><div class="v ${c[2]||""}">${c[0]}</div><div class="l">${c[1]}</div></div>`).join("");
   $("#clientNote").textContent="Clients are anonymous and numbered. Some clients ran more than one account, so there are fewer clients than accounts.";
+  const sg=v=>(v>0?"+":"")+usd(v),pad=n=>"Client "+String(n).padStart(2,"0");
+  const rows=ids.map(c=>{const L=cl[c],dep=sum(L,"deposit"),bal=L.reduce((t,a)=>t+(a.balance??0),0);return {c:+c,L,dep,profit:bal-dep,roi:(bal-dep)/dep*100};}).sort((a,b)=>a.c-b.c);
+  if(rows.length){
+    const best=[...rows].sort((a,b)=>b.profit-a.profit)[0],worst=[...rows].sort((a,b)=>a.profit-b.profit)[0];
+    const known=A.filter(a=>a.profit!==null),bA=[...known].sort((a,b)=>b.profit-a.profit)[0],wA=[...known].sort((a,b)=>a.profit-b.profit)[0];
+    const n=x=>x.L.length+(x.L.length>1?" accounts":" account");
+    $("#clientHl").innerHTML=[
+      [pad(best.c),`Best client: ${sg(best.profit)} net (${pct(best.roi)}) from ${n(best)}`,best.profit>0?"pos":""],
+      [pad(worst.c),`Worst client: ${sg(worst.profit)} net (${pct(worst.roi)}) from ${n(worst)}`,worst.profit<0?"neg":""],
+      [bA.id,`Best single account: ${bA.clientId}, ${sg(bA.profit)} (${pct(bA.roi)})`,bA.profit>0?"pos":""],
+      [wA.id,`Worst single account: ${wA.clientId}, ${sg(wA.profit)} (${pct(wA.roi)})`,wA.profit<0?"neg":""]]
+      .map(c=>`<div class="stat rv"><div class="v na ${c[2]}">${c[0]}</div><div class="l">${c[1]}</div></div>`).join("");
+    $("#clientList").innerHTML='<div class="crow h"><span>Client</span><span>Accounts</span><span>Invested</span><span>Net result</span><span>ROI</span><span></span></div>'+
+      rows.map(r=>{const cls=r.profit>0?"pos":r.profit<0?"neg":"";
+        return `<div class="crow rv${r===best?" isbest":r===worst?" isworst":""}"><span class="cn">${pad(r.c)}</span>
+        <span class="chips">${r.L.map(a=>`<button class="chip ${a.state==="progress"?"live":a.profit>0?"win":"lose"}" data-n="${a.n}" title="${a.id} · ${a.label}${a.profit!==null?" · "+sg(a.profit):""}">#${a.n}</button>`).join("")}</span>
+        <span class="num" data-l="Invested">${usd(r.dep)}</span><span class="num ${cls}" data-l="Net result">${sg(r.profit)}</span><span class="num ${cls}" data-l="ROI">${pct(r.roi)}</span>
+        <span>${r===best?'<span class="bdg best">Best</span>':r===worst?'<span class="bdg worst">Worst</span>':""}</span></div>`;}).join("");
+  }
   document.querySelectorAll("[data-count]").forEach(el=>{el.textContent=(+T[el.dataset.count]).toFixed(+el.dataset.dec||0);});
-  document.querySelectorAll("[data-count],.stat .v").forEach(el=>{el.dataset.final=el.textContent;ioN.observe(el);});
+  document.querySelectorAll("[data-count],.stat .v:not(.na)").forEach(el=>{el.dataset.final=el.textContent;ioN.observe(el);});
   trace();render();observe();
   if($("#panel").classList.contains("on"))openPanel(Math.min(cur,view.length-1));
   $("#src").textContent=srcNote;
+  buildWall();
 }
 
 function trace(){
@@ -562,6 +634,7 @@ function render(){
   observe();
 }
 $("#list").onmousemove=e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");};
+$("#clientList").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const i=view.findIndex(a=>a.n===+b.dataset.n);if(i>=0)openPanel(i,b);};
 $("#list").onclick=e=>{const r=e.target.closest(".card");if(r)openPanel(+r.dataset.i,r);};
 
 /* ---------- screenshots: Results/AC<n>/IMG.<ext> ---------- */
@@ -571,14 +644,40 @@ const shotPath=n=>`${IMG_DIR}/${IMG_FOLDER}${n}/${IMG_NAME}.${IMG_EXTS[0]}`;
 async function loadShots(n){
   if(SHOTS[n])return SHOTS[n];
   if(shotCache[n])return shotCache[n];
+  const fast=`${IMG_DIR}/${IMG_FOLDER}${n}/${IMG_NAME}.${IMG_EXTS[0]}`;
+  if(await probe(fast))return shotCache[n]=[fast];
   const folders=[`${IMG_FOLDER}${n}`,`${IMG_FOLDER.toLowerCase()}${n}`,`${IMG_FOLDER}${String(n).padStart(2,"0")}`,`${IMG_FOLDER} ${n}`];
   const names=[IMG_NAME,IMG_NAME.toLowerCase()];
   const urls=[];
   folders.forEach(f=>names.forEach(m=>IMG_EXTS.forEach(x=>urls.push(`${IMG_DIR}/${encodeURI(f)}/${m}.${x}`))));
   const ok=await Promise.all(urls.map(probe));
   const k=ok.indexOf(true);
-  return k>=0?(shotCache[n]=[urls[k]]):[];
+  return shotCache[n]=k>=0?[urls[k]]:[];
 }
+
+/* ---------- results wall (profit screenshots, scrolling) ---------- */
+let wallKey="";
+async function buildWall(){
+  const wins=A.filter(a=>a.profit>0).sort((a,b)=>b.n-a.n);
+  const pairs=(await Promise.all(wins.map(a=>loadShots(a.n).then(l=>[a,l[0]])))).filter(p=>p[1]);
+  const sec=$("#wins"),track=$("#wtrack");
+  if(!pairs.length){sec.hidden=true;return;}
+  sec.hidden=false;
+  const key=pairs.map(p=>p[0].n+":"+p[0].balance).join("|");
+  if(key===wallKey)return;wallKey=key;
+  const one=pairs.map(([a,src])=>`<button class="wc" data-n="${a.n}" aria-label="Open ${a.id}">
+    <div class="wh"><span class="wn">${a.id}</span><span class="tag ${a.cls}">${a.label}</span></div>
+    <p class="wt">${a.clientId?a.clientId+" · ":""}${usd(a.deposit)} → ${usd(a.balance)}</p>
+    <div class="wimg"><img loading="lazy" src="${src}" alt="MT5 profit screenshot for ${a.id}"></div>
+    <div class="wf"><span class="g">${pct(a.roi)}</span><span class="g">${a.profit>0?"+":""}${usd(a.profit)}</span><span>${a.days}${a.days===1?" day":" days"}</span></div>
+  </button>`).join("");
+  const w=358,k=Math.max(2,Math.ceil(2.2*innerWidth/(pairs.length*w)));
+  track.innerHTML=Array.from({length:k},(_,i)=>i?one.replace(/<button class="wc"/g,'<button class="wc" tabindex="-1" aria-hidden="true"'):one).join("");
+  track.style.setProperty("--shift",-(100/k)+"%");
+  track.style.setProperty("--dur",Math.max(30,pairs.length*w/48)+"s");
+  requestAnimationFrame(()=>$("#wall").classList.add("on"));
+}
+$("#wtrack").onclick=e=>{const c=e.target.closest(".wc");if(!c)return;const i=view.findIndex(a=>a.n===+c.dataset.n);if(i>=0)openPanel(i,c);};
 
 /* ---------- detail panel ---------- */
 const panel=$("#panel"),veil=$("#veil");let cur=0,opener=null;
