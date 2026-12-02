@@ -132,6 +132,8 @@ h2{font:300 clamp(34px,5.5vw,84px)/.98 var(--display);letter-spacing:-.035em;max
 .stats.s4 .stat:nth-child(n){padding-left:24px;border-left:1px solid var(--line)}
 .stats.s4 .stat:first-child{padding-left:0;border-left:0}
 .stat .v.neg{color:var(--loss)}
+.card .cd.rs{color:var(--accent)}
+.rsn{margin-top:22px;padding:14px 18px;border-left:3px solid var(--accent);background:var(--paper2);color:var(--mute);font-size:14px}
 #wins{padding-bottom:clamp(40px,6vw,90px)}
 .wall{margin-top:64px;overflow:hidden;opacity:0;transition:opacity 1.2s ease;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);padding-block:14px 26px}
 .wall.on{opacity:1}
@@ -359,7 +361,7 @@ footer p{max-width:80ch}
   <div class="kicker rv" style="margin-top:70px">Client by client</div>
   <div class="stats s4" id="clientHl" style="margin-top:0"></div>
   <div class="clist" id="clientList"></div>
-  <p class="note">Net result is final (or current) balance minus deposit, added up across the client's accounts. Tap an account number to open its record.</p>
+  <p class="note">Net result is final (or current) balance minus deposit, added up across the client's accounts. Tap an account number to open its record. ↻ marks an account that was restarted after the client's profits were withdrawn; it is the same account as the one before it.</p>
 </section>
 
 <section id="accounts" class="wrap">
@@ -469,6 +471,9 @@ const CONTACT = "gfxteamglobal@gmail.com";
    CLIENT_SHARE is the clients' share of net profit (0.5 = 50%).            */
 const CLIENT_SHARE = 0.5;
 const CLIENT_OF = {1:1,4:1,8:1, 2:2,5:2,6:2, 3:3,7:3,9:3,22:3, 10:4, 11:5,16:5,20:5, 12:6,17:6,21:6, 13:7, 14:8,15:8, 18:9, 19:10};
+/* RESTARTS — an account that was closed, had its profits withdrawn, then restarted.
+   later account number -> earlier account number (same account, next round). */
+const RESTART_OF = {4:1, 5:2, 7:3, 16:11, 17:12, 15:14};
 
 /* Snapshot of GFX_Performance_Tracker.xlsx, updated 2 Dec 2026.
    Row = [start, end, status (C closed / O ongoing), deposit, balance]  */
@@ -504,6 +509,7 @@ const D=s=>new Date(s+"T00:00:00");
 const sum=(a,k)=>a.reduce((t,x)=>t+x[k],0);
 const usd=v=>(v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:0});
 const pct=v=>v===null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:0})+"%";
+const acc2=n=>"Account "+String(n).padStart(2,"0");
 const dstr=s=>s?D(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—";
 
 /* ---------- build accounts from raw rows ---------- */
@@ -511,7 +517,7 @@ function makeAccounts(raw){
   const list=[];
   ["flip"].forEach(type=>(raw[type]||[]).forEach((r,i)=>list.push({type,i,start:r[0],end:r[1],closed:r[2]==="C",deposit:r[3],balance:r[4]})));
   list.sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:(a.type===b.type?a.i-b.i:a.type==="flip"?-1:1));
-  return list.map((a,k)=>{
+  const arr=list.map((a,k)=>{
     const known=a.balance!==null&&a.balance!==undefined;
     const profit=known?a.balance-a.deposit:null;
     const end=a.closed&&a.end?D(a.end):today;
@@ -526,8 +532,10 @@ function makeAccounts(raw){
     const cn=CLIENT_OF[k+1]||null;
     return {...a,n:k+1,id:"Account "+String(k+1).padStart(2,"0"),client:cn,clientId:cn?"Client "+String(cn).padStart(2,"0"):"",state,label,cls,profit,
       roi:known?profit/a.deposit*100:null,mult:known?a.balance/a.deposit:null,
-      days:Math.max(1,Math.round((end-D(a.start))/DAY)+1)};
+      days:Math.max(1,Math.round((end-D(a.start))/DAY)+1),restartOf:RESTART_OF[k+1]||null,restartedAs:null};
   });
+  arr.forEach(a=>{if(a.restartOf&&arr[a.restartOf-1])arr[a.restartOf-1].restartedAs=a.n;});
+  return arr;
 }
 
 function calc(set){
@@ -546,7 +554,7 @@ let A=[],view=[],fType="all",fSort="n",srcNote="";
 function build(raw){
   A=makeAccounts(raw);const T=calc(A);
   const cells=[
-    [T.count,"Accounts managed"],
+    [T.count,"Account records: "+(T.count-A.filter(a=>a.restartOf).length)+" separate accounts, "+A.filter(a=>a.restartOf).length+" restarted after a profit withdrawal"],
     [T.done+" / "+T.prog,"Closed / in progress"],
     [usd(T.dep),"Total deposited"],
     [usd(T.profit),"Net profit",T.profit>0?"pos":""],
@@ -583,7 +591,7 @@ function build(raw){
     $("#clientList").innerHTML='<div class="crow h"><span>Client</span><span>Accounts</span><span>Invested</span><span>Net result</span><span>ROI</span><span></span></div>'+
       rows.map(r=>{const cls=r.profit>0?"pos":r.profit<0?"neg":"";
         return `<div class="crow rv${r===best?" isbest":r===worst?" isworst":""}"><span class="cn">${pad(r.c)}</span>
-        <span class="chips">${r.L.map(a=>`<button class="chip ${a.state==="progress"?"live":a.profit>0?"win":"lose"}" data-n="${a.n}" title="${a.id} · ${a.label}${a.profit!==null?" · "+sg(a.profit):""}">#${a.n}</button>`).join("")}</span>
+        <span class="chips">${r.L.map(a=>`<button class="chip ${a.state==="progress"?"live":a.profit>0?"win":"lose"}" data-n="${a.n}" title="${a.id} · ${a.label}${a.profit!==null?" · "+sg(a.profit):""}${a.restartOf?" · restart of #"+a.restartOf:""}">#${a.n}${a.restartOf?" ↻":""}</button>`).join("")}</span>
         <span class="num" data-l="Invested">${usd(r.dep)}</span><span class="num ${cls}" data-l="Net result">${sg(r.profit)}</span><span class="num ${cls}" data-l="ROI">${pct(r.roi)}</span>
         <span>${r===best?'<span class="bdg best">Best</span>':r===worst?'<span class="bdg worst">Worst</span>':""}</span></div>`;}).join("");
   }
@@ -628,6 +636,7 @@ function render(){
      <div class="bar">${a.roi===null?"":`<i class="${a.roi<0?"neg":""}" data-w="${Math.max(2,Math.abs(a.roi)/maxRoi*100)}"></i>`}</div>
      <div class="cm"><span>${usd(a.deposit)} → ${known?usd(a.balance):"—"}</span><span>${a.days}${a.days===1?" day":" days"}${a.state==="closed"?"":" so far"}</span></div>
      <div class="cd">${dstr(a.start)} – ${a.state==="closed"&&a.end?dstr(a.end):"ongoing"}</div>
+     ${a.restartOf?`<div class="cd rs">↻ Restart of ${acc2(a.restartOf)}: profits withdrawn</div>`:a.restartedAs?`<div class="cd rs">Profits withdrawn, restarted as ${acc2(a.restartedAs)}</div>`:""}
      <span class="go">View record <b>→</b></span>
    </button>`;}).join("");
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%")));
@@ -685,17 +694,23 @@ function openPanel(i,from){
   cur=i;if(from)opener=from;const a=view[i];if(!a)return;
   const d=(k,v,c="")=>`<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`;
   const known=a.profit!==null;
+  let rsn="";
+  if(a.restartOf){const p=A[a.restartOf-1],wd=p&&p.balance!=null?p.balance-a.deposit:null;
+    rsn=`Round 2 of the same account: ${acc2(a.restartOf)} closed${p&&p.balance!=null?" at "+usd(p.balance):""}, ${wd>0?"profits of "+usd(wd)+" were withdrawn, and ":""}the account restarted with ${usd(a.deposit)}.`;}
+  else if(a.restartedAs){const nx=A[a.restartedAs-1],wd=a.balance!=null&&nx?a.balance-nx.deposit:null;
+    rsn=`${wd>0?"Profits of "+usd(wd)+" were withdrawn after this round, and the account":"The account"} restarted as ${acc2(a.restartedAs)}.`;}
   panel.innerHTML=`
    <div class="ph"><button id="pc">Close</button><span class="pn"><button id="pp" ${i===0?"disabled":""}>Previous</button><button id="px" ${i===view.length-1?"disabled":""}>Next</button></span></div>
    <h3>${a.id}</h3>
    <p class="sub">${a.clientId?"<b>"+a.clientId+"</b> · ":""}${a.type==="flip"?"Flip account":"Normal management"} · ${a.label}</p>
    <dl class="pd">
      ${d("Start date",dstr(a.start))}${d("End date",a.state==="closed"&&a.end?dstr(a.end):"In progress")}
-     ${d("Duration",a.days+(a.days===1?" day":" days")+(a.state==="closed"?"":" so far"))}${d("Initial deposit",usd(a.deposit))}
+     ${d("Duration",a.days+(a.days===1?" day":" days")+(a.state==="closed"?"":" so far"))}${d(a.restartOf?"Restarted with":"Initial deposit",usd(a.deposit))}
      ${d(a.state==="closed"?"Final balance":"Current balance",known?usd(a.balance):"Not yet reported")}
      ${d(known&&a.profit<0?"Net loss":"Net profit",known?usd(a.profit):"—",known&&a.profit<0?"neg":known&&a.profit>0?"pos":"")}
      ${d("ROI",pct(a.roi),a.roi<0?"neg":a.roi>0?"pos":"")}${d("Growth multiple",known?a.mult.toFixed(2)+"×":"—")}
    </dl>
+   ${rsn?`<p class="rsn">${rsn}</p>`:""}
    <div class="ev"><h4>MT5 evidence</h4><div id="evBox">${(SHOTS[a.n]||[]).length?"":'<div class="empty">Looking for screenshot…</div>'}</div></div>`;
   panel.classList.add("on");veil.classList.add("on");panel.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";if(from)panel.scrollTop=0;if(from)$("#pc").focus();
