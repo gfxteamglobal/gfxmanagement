@@ -135,22 +135,24 @@ h2{font:300 clamp(34px,5.5vw,84px)/.98 var(--display);letter-spacing:-.035em;max
 .card .cd.rs{color:var(--accent)}
 .rsn{margin-top:22px;padding:14px 18px;border-left:3px solid var(--accent);background:var(--paper2);color:var(--mute);font-size:14px}
 #wins{padding-bottom:clamp(40px,6vw,90px)}
-.wall{margin-top:64px;overflow:hidden;opacity:0;transition:opacity 1.2s ease;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);padding-block:14px 26px}
+.wall{position:relative;margin-top:40px;overflow:hidden;opacity:0;transition:opacity .8s ease;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.wall:active{cursor:grabbing}
 .wall.on{opacity:1}
-.wtrack{display:flex;width:max-content;animation:wmove var(--dur,60s) linear infinite}
-.wall:hover .wtrack,.wall:focus-within .wtrack{animation-play-state:paused}
-@keyframes wmove{to{transform:translateX(var(--shift,-50%))}}
-.wc{flex:none;width:340px;margin-right:18px;text-align:left;display:flex;flex-direction:column;gap:12px;padding:18px;background:var(--paper2);border:1px solid var(--line);border-radius:6px;color:inherit;font:inherit;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.1,1),border-color .3s,box-shadow .5s}
-.wc:hover,.wc:focus-visible{transform:translateY(-8px);border-color:var(--accent);box-shadow:0 26px 44px -26px rgba(10,14,30,.55),0 0 0 1px var(--accent)}
+#wtrack{position:absolute;inset:0;perspective:1500px}
+.wc{position:absolute;left:0;top:34px;width:340px;text-align:left;display:flex;flex-direction:column;gap:12px;padding:18px;background:var(--paper2);border:1px solid var(--line);border-radius:6px;color:inherit;font:inherit;cursor:pointer;transform-origin:50% 100%;will-change:transform,opacity;transition:border-color .3s,box-shadow .5s}
+.wc:hover,.wc:focus-visible,.wc.mid{border-color:var(--accent);box-shadow:0 30px 50px -28px rgba(10,14,30,.6),0 0 0 1px var(--accent)}
 .wc .wh{display:flex;justify-content:space-between;align-items:center}
 .wc .wn{font:500 20px var(--display);letter-spacing:-.02em}
 .wc .wt{font-size:13.5px;color:var(--mute)}
 .wc .wimg{height:210px;background:#0B0E11;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;overflow:hidden}
-.wc .wimg img{max-width:100%;max-height:100%;object-fit:contain;display:block;transition:transform .8s cubic-bezier(.2,.8,.1,1)}
-.wc:hover .wimg img{transform:scale(1.05)}
+.wc .wimg img{max-width:100%;max-height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;transition:transform .8s cubic-bezier(.2,.8,.1,1)}
+.wc:hover .wimg img,.wc.mid .wimg img{transform:scale(1.04)}
 .wc .wf{display:flex;flex-wrap:wrap;gap:8px}
 .wc .wf span{font:500 12.5px var(--body);border:1px solid var(--line);padding:4px 10px;border-radius:99px;background:var(--paper)}
 .wc .wf .g{color:var(--gain);border-color:var(--gain)}
+.wall.static{height:auto!important;overflow-x:auto;perspective:none;-webkit-mask-image:none;mask-image:none;cursor:auto;opacity:1}
+.wall.static #wtrack{position:static;display:flex;gap:18px;padding:14px var(--pad) 24px;perspective:none}
+.wall.static .wc{position:relative;top:0;flex:none;transform:none!important;opacity:1!important}
 @media(max-width:560px){.wc{width:286px}.wc .wimg{height:180px}}
 .clist{margin-top:44px;border-top:2px solid var(--ink)}
 .crow{display:grid;grid-template-columns:120px 1fr 110px 130px 90px 74px;gap:18px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
@@ -300,7 +302,7 @@ footer p{max-width:80ch}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .wall{overflow-x:auto;-webkit-mask-image:none;mask-image:none;opacity:1}.rv,.tdot,.tlabel,.trace .area{opacity:1}.rv{transform:none}.hero h1 span i{transform:none}.trace .line{stroke-dashoffset:0}.trace .pulse,.scan{display:none}
+  .rv,.tdot,.tlabel,.trace .area{opacity:1}.rv{transform:none}.hero h1 span i{transform:none}.trace .line{stroke-dashoffset:0}.trace .pulse,.scan{display:none}
 }
 </style>
 </head>
@@ -470,14 +472,14 @@ const CONTACT = "gfxteamglobal@gmail.com";
    Some clients ran several accounts. Add a line here for every new account.
    CLIENT_SHARE is the clients' share of net profit (0.5 = 50%).            */
 const CLIENT_SHARE = 0.5;
-const CLIENT_OF = {1:1,4:1,8:1, 2:2,5:2,6:2, 3:3,7:3,9:3,22:3, 10:4, 11:5,16:5,20:5, 12:6,17:6,21:6, 13:7, 14:8,15:8, 18:9, 19:10, 23:11, 24:3, 25:11};
+const CLIENT_OF = {1:1,4:1,8:1, 2:2,5:2,6:2, 3:3,7:3,9:3,22:3, 10:4, 11:5,16:5,20:5, 12:6,17:6,21:6, 13:7, 14:8,15:8, 18:9, 19:10, 23:11, 24:3, 25:11, 26:3, 27:11, 28:8, 29:8};
 /* RESTARTS — an account that was closed, had its profits withdrawn, then restarted.
    later account number -> earlier account number (same account, next round). */
-const RESTART_OF = {4:1, 5:2, 7:3, 16:11, 17:12, 15:14, 24:22, 25:23};
+const RESTART_OF = {4:1, 5:2, 7:3, 16:11, 17:12, 15:14, 24:22, 25:23, 26:24, 27:25, 29:28};
 
-/* Snapshot of GFX_Performance_Tracker.xlsx, updated 3 Dec 2026.
+/* Snapshot of GFX_Performance_Tracker.xlsx, updated 4 Dec 2026.
    Row = [start, end, status (C closed / O ongoing), deposit, balance]  */
-const SNAPSHOT_DATE = "2026-12-03";
+const SNAPSHOT_DATE = "2026-12-04";
 const SNAPSHOT = {
  flip:[
   ["2026-09-14","2026-09-17","C",50,226],["2026-10-27","2026-10-29","C",50,547],
@@ -493,7 +495,11 @@ const SNAPSHOT = {
   ["2026-11-30","2026-12-02","C",50,0],["2026-11-30","2026-12-02","C",50,0],
   ["2026-12-01","2026-12-02","C",50,356.31],
   ["2026-12-01","2026-12-02","C",50,306],
-  ["2026-12-03",null,"O",50,50],["2026-12-03",null,"O",50,50]],
+  ["2026-12-03","2026-12-04","C",50,230],
+  ["2026-12-03","2026-12-04","C",50,218],
+  ["2026-12-04",null,"O",50,50],["2026-12-04",null,"O",50,50],
+  ["2026-12-04","2026-12-04","C",50,172],
+  ["2026-12-04",null,"O",50,50]],
  normal:[]
 };
 
@@ -667,28 +673,69 @@ async function loadShots(n){
 }
 
 /* ---------- results wall (profit screenshots, scrolling) ---------- */
-let wallKey="";
-async function buildWall(){
-  const wins=A.filter(a=>a.profit>0).sort((a,b)=>b.n-a.n);
-  const pairs=(await Promise.all(wins.map(a=>loadShots(a.n).then(l=>[a,l[0]])))).filter(p=>p[1]);
-  const sec=$("#wins"),track=$("#wtrack");
-  if(!pairs.length){sec.hidden=true;return;}
+const W_={items:[],off:0,v:46,t:46,last:0,raf:0,drag:null,noclick:false,mid:null,key:""};
+const wallStep=()=>(innerWidth<=560?286:340)+18;
+function paintWall(){
+  const wall=$("#wall"),s=W_,n=s.items.length;if(!n)return;
+  const vw=wall.clientWidth,step=wallStep(),cw=step-18,L=n*step;let mid=null,md=9;
+  for(let i=0;i<n;i++){
+    const el=s.items[i],x=(((i*step-s.off)%L)+L)%L-step,d=Math.max(-1.7,Math.min(1.7,(x+cw/2-vw/2)/(vw*.5))),dd=d*d;
+    el.style.transform=`translate3d(${x.toFixed(1)}px,${(58*dd).toFixed(1)}px,0) rotateZ(${(d*5).toFixed(2)}deg) rotateY(${(-d*30).toFixed(2)}deg) scale(${(1-.15*Math.min(dd,1.3)).toFixed(3)})`;
+    el.style.opacity=Math.max(.1,1-.42*dd).toFixed(2);
+    el.style.zIndex=Math.round(100-Math.abs(d)*60);
+    if(Math.abs(d)<md){md=Math.abs(d);mid=el;}
+  }
+  if(mid!==s.mid){if(s.mid)s.mid.classList.remove("mid");if(mid)mid.classList.add("mid");s.mid=mid;}
+}
+function wallFrame(ts){
+  const s=W_;if(!s.last)s.last=ts;
+  const dt=Math.min(.05,(ts-s.last)/1000);s.last=ts;
+  s.v+=(s.t-s.v)*Math.min(1,dt*6);
+  if(!s.drag)s.off+=s.v*dt;
+  paintWall();s.raf=requestAnimationFrame(wallFrame);
+}
+function wallRun(on){
+  const s=W_;cancelAnimationFrame(s.raf);s.raf=0;s.last=0;
+  if(on&&!reduce&&s.items.length)s.raf=requestAnimationFrame(wallFrame);
+}
+function buildWall(force){
+  const wins=A.filter(a=>a.profit>0).sort((a,b)=>b.n-a.n),sec=$("#wins"),wall=$("#wall"),track=$("#wtrack");
+  if(!wins.length){sec.hidden=true;wallRun(false);return;}
+  const key=wins.map(a=>a.n+":"+a.balance).join("|");
+  if(key===W_.key&&!force)return;W_.key=key;
   sec.hidden=false;
-  const key=pairs.map(p=>p[0].n+":"+p[0].balance).join("|");
-  if(key===wallKey)return;wallKey=key;
-  const one=pairs.map(([a,src])=>`<button class="wc" data-n="${a.n}" aria-label="Open ${a.id}">
+  const html=wins.map((a,i)=>`<button class="wc" data-n="${a.n}" aria-label="Open ${a.id}">
     <div class="wh"><span class="wn">${a.id}</span><span class="tag ${a.cls}">${a.label}</span></div>
     <p class="wt">${a.clientId?a.clientId+" · ":""}${usd(a.deposit)} → ${usd(a.balance)}</p>
-    <div class="wimg"><img loading="lazy" src="${src}" alt="MT5 profit screenshot for ${a.id}"></div>
+    <div class="wimg"><img src="${IMG_DIR}/${IMG_FOLDER}${a.n}/${IMG_NAME}.${IMG_EXTS[0]}" ${i<4?'fetchpriority="high"':'loading="lazy" fetchpriority="low"'} decoding="async" draggable="false" alt="MT5 profit screenshot for ${a.id}"></div>
     <div class="wf"><span class="g">${pct(a.roi)}</span><span class="g">${a.profit>0?"+":""}${usd(a.profit)}</span><span>${a.days}${a.days===1?" day":" days"}</span></div>
   </button>`).join("");
-  const w=358,k=Math.max(2,Math.ceil(2.2*innerWidth/(pairs.length*w)));
-  track.innerHTML=Array.from({length:k},(_,i)=>i?one.replace(/<button class="wc"/g,'<button class="wc" tabindex="-1" aria-hidden="true"'):one).join("");
-  track.style.setProperty("--shift",-(100/k)+"%");
-  track.style.setProperty("--dur",Math.max(30,pairs.length*w/48)+"s");
-  requestAnimationFrame(()=>$("#wall").classList.add("on"));
+  track.innerHTML=html;
+  const base=[...track.children];
+  if(reduce){wall.classList.add("static","on");W_.items=base;return;}
+  wall.classList.remove("static");
+  const step=wallStep(),k=Math.max(1,Math.ceil((wall.clientWidth+2*step)/(base.length*step)));
+  for(let c=1;c<k;c++)base.forEach(el=>{const cl=el.cloneNode(true);cl.tabIndex=-1;cl.setAttribute("aria-hidden","true");track.appendChild(cl);});
+  W_.items=[...track.children];W_.mid=null;
+  wall.style.height=(base[0].offsetHeight+110)+"px";
+  paintWall();wall.classList.add("on");
+  if(W_.vis)wallRun(true);
 }
-$("#wtrack").onclick=e=>{const c=e.target.closest(".wc");if(!c)return;const i=view.findIndex(a=>a.n===+c.dataset.n);if(i>=0)openPanel(i,c);};
+(function(){
+  const wall=$("#wall"),s=W_;
+  new IntersectionObserver(es=>{s.vis=es[0].isIntersecting;wallRun(s.vis);},{threshold:0}).observe(wall);
+  wall.addEventListener("mouseenter",()=>{s.t=0;});wall.addEventListener("mouseleave",()=>{s.t=46;});
+  wall.addEventListener("pointerdown",e=>{s.drag={x:e.clientX,off:s.off,moved:0};});
+  addEventListener("pointermove",e=>{if(!s.drag)return;s.off=s.drag.off-(e.clientX-s.drag.x);s.drag.moved=Math.max(s.drag.moved,Math.abs(e.clientX-s.drag.x));paintWall();});
+  addEventListener("pointerup",()=>{if(!s.drag)return;s.noclick=s.drag.moved>6;s.drag=null;setTimeout(()=>{s.noclick=false;},60);});
+  wall.addEventListener("error",e=>{
+    if(e.target.tagName!=="IMG")return;const n=e.target.closest(".wc").dataset.n;
+    s.items=s.items.filter(el=>{if(el.dataset.n===n){el.remove();return false;}return true;});
+    if(!s.items.length)$("#wins").hidden=true;
+  },true);
+  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>buildWall(true),200);});
+})();
+$("#wtrack").onclick=e=>{const c=e.target.closest(".wc");if(!c||W_.noclick)return;const i=view.findIndex(a=>a.n===+c.dataset.n);if(i>=0)openPanel(i,c);};
 
 /* ---------- detail panel ---------- */
 const panel=$("#panel"),veil=$("#veil");let cur=0,opener=null;
