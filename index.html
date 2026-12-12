@@ -503,7 +503,7 @@ function build(raw){
     [T.count,"Account records: "+(T.count-rs)+" separate accounts, "+rs+" restarted after a profit withdrawal"],
     [T.done+" / "+T.prog,"Closed / in progress"],
     [usd(T.dep),"Total deposited"],
-    [usd(T.profit),"Net profit",T.profit>0?"pos":""],
+    [usd(T.profit),"Net profit",T.profit>0?"pos":T.profit<0?"neg":""],
     [usd(T.bal),"Combined balance"],
     [T.rate===null?"—":T.rate.toFixed(0)+"%","Closed accounts finishing above deposit ("+T.win+" of "+T.done+")"],
     [T.best?T.best.id.replace("Account ","#")+" · "+pct(T.best.roi):"—","Best account by ROI"],
@@ -517,7 +517,7 @@ function build(raw){
     [ids.length,"Clients who have invested with us"],
     [earned+" of "+ids.length,"Clients who earned (at least one flipped account)"],
     [blown+" of "+ids.length,"Clients who blew at least one account"],
-    [usd(share),"Client profit share: "+Math.round(CLIENT_SHARE*100)+"% of net profit, all plans",share>0?"pos":""]].map(statHTML).join("");
+    [usd(share),"Client profit share: "+Math.round(CLIENT_SHARE*100)+"% of net profit, all plans",share>0?"pos":share<0?"neg":""]].map(statHTML).join("");
   $("#clientNote").textContent="Clients are anonymous and numbered. Some clients ran more than one account, so there are fewer clients than accounts.";
   const sg=v=>(v>0?"+":"")+usd(v),pad=n=>"Client "+String(n).padStart(2,"0");
   const rows=ids.map(c=>{const L=cl[c],dep=sum(L,"deposit"),bal=L.reduce((t,a)=>t+(a.balance??0),0);return {c:+c,L,dep,profit:bal-dep,roi:(bal-dep)/dep*100};}).sort((a,b)=>a.c-b.c);
@@ -609,7 +609,7 @@ function render(){
     return `<button class="card rc${st}" style="--d:${(i%3)*110}ms" data-i="${i}" aria-label="Open ${a.id}">
      <div class="ct"><span class="no" aria-hidden="true">${String(a.n).padStart(2,"0")}</span><span class="tag ${a.cls}">${a.label}</span></div>
      <div class="cid">${a.id}${a.clientId?" · <b>"+a.clientId+"</b>":""} · ${a.type==="flip"?"Flip account":"Normal management"}</div>
-     <div class="croi ${a.roi>0?"pos":""}">${pct(a.roi)}</div>
+     <div class="croi ${a.roi>0?"pos":a.roi<0?"neg":""}">${pct(a.roi)}</div>
      <div class="bar">${a.roi===null?"":`<i class="${a.roi<0?"neg":""}" data-w="${Math.max(2,Math.abs(a.roi)/maxRoi*100)}"></i>`}</div>
      <div class="cm"><span>${usd(a.deposit)} → ${known?usd(a.balance):"—"}</span><span>${a.days}${a.days===1?" day":" days"}${a.state==="closed"?"":" so far"}</span></div>
      <div class="cdt">${dstr(a.start)} – ${a.state==="closed"&&a.end?dstr(a.end):"ongoing"}</div>
@@ -618,7 +618,7 @@ function render(){
   $("#list").innerHTML=vf.map(cardOf).join("");
   $("#listN").innerHTML=vn.map((a,i)=>cardOf(a,vf.length+i)).join("");
   $("#normalSec").hidden=!vn.length;
-  if(vn.length){const c=calc(vn);$("#normalSum").innerHTML=[[c.count,"Normal management accounts"],[usd(c.dep),"Total deposited"],[usd(c.profit),"Net profit",c.profit>0?"pos":""],[pct(c.roi),"ROI",c.roi>0?"pos":""]].map(statHTML).join("");}
+  if(vn.length){const c=calc(vn);$("#normalSum").innerHTML=[[c.count,"Normal management accounts"],[usd(c.dep),"Total deposited"],[usd(c.profit),"Net profit",c.profit>0?"pos":c.profit<0?"neg":""],[pct(c.roi),"ROI",c.roi>0?"pos":c.roi<0?"neg":""]].map(statHTML).join("");}
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(i=>{i.style.width=i.dataset.w+"%";i.style.transform="scaleX(1)"})));
   observe();
 }
