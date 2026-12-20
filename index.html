@@ -183,6 +183,33 @@ footer .gfx-text{font-size:40px}
   .crow .num::before{display:block;content:attr(data-l);font:400 12px var(--body);color:var(--mute)}
 }
 
+/* account archive */
+.tools{display:flex;gap:6px;margin:44px 0 18px;padding:5px;width:max-content;max-width:100%;border-radius:99px;background:var(--bg2);font-size:14px}
+.tools button{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;padding:8px 18px;border-radius:99px;transition:.25s}
+.tools button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 4px 12px -6px rgba(0,0,0,.3)}
+.grp{font:700 clamp(22px,2.6vw,30px)/1.1 var(--display);letter-spacing:-.02em;margin:48px 0 18px}.grp small{font:500 14px var(--body);color:var(--mute);letter-spacing:0;margin-left:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{--mx:50%;--my:0;position:relative;display:flex;flex-direction:column;gap:13px;text-align:left;min-height:340px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);color:inherit;font:inherit;cursor:pointer;overflow:hidden;isolation:isolate;box-shadow:0 2px 4px rgba(1,60,55,.05),0 12px 26px -14px rgba(1,60,55,.24);transition:transform .45s cubic-bezier(.2,.8,.1,1),border-color .3s,box-shadow .45s}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(260px circle at var(--mx) var(--my),var(--glow),transparent 70%);opacity:0;transition:opacity .4s}
+.card::after{content:"";position:absolute;left:0;top:0;height:4px;width:100%;background:linear-gradient(90deg,var(--acc),var(--mint));transform:scaleX(.2);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.1,1)}
+.card.neg::after{background:var(--loss)}.card.live::after{background:repeating-linear-gradient(90deg,var(--amber) 0 8px,transparent 8px 14px)}
+.card:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 4px 8px rgba(1,60,55,.06),0 22px 38px -18px rgba(1,60,55,.34)}.card:hover::before{opacity:1}.card:hover::after{transform:scaleX(1)}
+.ct{display:flex;justify-content:space-between;align-items:flex-start}
+.card .no{font:800 80px/.8 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px var(--ink);transition:.4s}
+.card:hover .no{color:var(--acc);-webkit-text-stroke-color:var(--acc)}
+.card.neg .no{-webkit-text-stroke-color:var(--mute)}
+.cid{font-size:13px;color:var(--mute);margin-top:auto}.cid b{color:var(--ink);font-weight:600}
+.croi{font:700 clamp(38px,4vw,54px)/1 var(--display);letter-spacing:-.04em}
+.card.neg .croi{color:var(--loss)}
+.cm{display:flex;justify-content:space-between;gap:10px;font:500 15px var(--body)}.cm span:last-child{color:var(--mute);font-weight:400}
+.cdt{font-size:12.5px;color:var(--mute)}.cdt.rs{color:var(--acc)}
+.go{font-size:13px;color:var(--acc);font-weight:600;margin-top:2px}
+.bar{height:6px;border-radius:6px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc),var(--mint));width:0;transform-origin:left;transform:scaleX(0);transition:transform 1.3s var(--ease) .15s}
+.bar i.neg{background:var(--loss)}
+.card.rc{opacity:0}.card.rc.in{opacity:1;animation:cin .8s cubic-bezier(.2,.8,.1,1) var(--d,0ms) backwards}
+@keyframes cin{from{opacity:0;transform:translateY(30px)}}
+
 /* status tags (results wall) */
 .tag{font-size:12px;font-weight:500;padding:4px 12px;border-radius:99px;white-space:nowrap;background:var(--bg2)}
 .tag.live{background:rgba(217,154,30,.16);color:var(--amber-ink)}.tag.neg{background:rgba(185,58,43,.11);color:var(--loss)}
@@ -306,7 +333,7 @@ footer .fl-legal .fl{font-size:13.5px;max-width:760px}
 footer p{max-width:80ch;margin-inline:auto}
 .rv{opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease),transform .9s var(--ease),translate .45s var(--ease),border-color .3s}.rv.in{opacity:1;transform:none}
 @keyframes cin{from{opacity:0;transform:translateY(30px)}}
-@media(prefers-reduced-motion:reduce){.gfx::after{display:none}*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv,.hero h1 i{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gfx::after{display:none}*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv,.hero h1 i{opacity:1;transform:none}.card.rc{opacity:1}}
 </style>
 </head>
 <body>
@@ -314,7 +341,7 @@ footer p{max-width:80ch;margin-inline:auto}
 <nav id="nav">
   <a class="logo" href="#top" aria-label="GFX Trading, back to top"></a>
   <div class="navr">
-    <div class="links" id="links"><a href="#overview">Overview</a><a href="#plan">Plan</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+    <div class="links" id="links"><a href="#overview">Overview</a><a href="#accounts">Accounts</a><a href="#plan">Plan</a><a href="#about">About</a><a href="#contact">Contact</a></div>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="links">Menu</button>
   </div>
 </nav>
@@ -368,6 +395,22 @@ footer p{max-width:80ch;margin-inline:auto}
   <div class="clist" id="clientList"></div>
   <p class="note">Net result is final (or current) balance minus deposit, added up across the client's accounts. Tap an account number to open its record. ↻ marks an account that was restarted after the client's profits were withdrawn; it is the same account as the one before it.</p>
 </section>
+
+<section id="accounts" class="wrap">
+  <div class="kicker rv">Accounts</div>
+  <h2 class="rv">Account archive.</h2>
+  <p class="lede rv">Open any record for dates, balances and MT5 evidence. Names and broker identifiers are never shown.</p>
+  <div class="tools" role="toolbar" aria-label="Filter and sort" id="fSort"></div>
+  <h3 class="grp rv">Flip accounts <small>$50 deposit</small></h3>
+  <div id="list" class="cards"></div>
+  <div id="normalSec" hidden>
+    <h3 class="grp rv" style="margin-top:72px">Normal management <small>$400 minimum deposit</small></h3>
+    <div class="stats s4" id="normalSum" style="margin-top:0;margin-bottom:22px"></div>
+    <div id="listN" class="cards"></div>
+  </div>
+</section>
+
+<section id="plan" class="wrap">
 
 <section id="plan" class="wrap">
   <!-- ADMIN REVIEW (open item): this section shows a 50 / 50 split for both plans.
@@ -446,7 +489,7 @@ footer p{max-width:80ch;margin-inline:auto}
   <div class="t">
     <a class="logo" href="#top" aria-label="GFX Trading, back to top"></a>
     <p>A record of execution.</p>
-    <div class="fl"><a href="#overview">Overview</a><a href="#plan">Plan</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+    <div class="fl"><a href="#overview">Overview</a><a href="#accounts">Accounts</a><a href="#plan">Plan</a><a href="#about">About</a><a href="#contact">Contact</a></div>
     <div class="fl-legal" role="group" aria-labelledby="legalHd">
       <h3 id="legalHd">Legal &amp; Documentation</h3>
       <div class="fl"><a href="legal/terms-and-conditions/">Terms &amp; Conditions</a><a href="legal/privacy-policy/">Privacy Policy</a><a href="legal/risk-disclosure/">Risk Disclosure</a><a href="legal/investor-agreement/">Investor Agreement</a><a href="legal/profit-sharing-policy/">Profit Sharing Policy</a><a href="legal/withdrawal-payment-policy/">Withdrawal &amp; Payment Policy</a></div>
@@ -573,7 +616,7 @@ function build(raw){
     [T.avgDays===null?"—":T.avgDays.toFixed(1)+" days","Average duration, closed accounts"],
     [T.pf===null?"—":T.pf.toFixed(1)+"×","Profit factor: gross profit ÷ gross loss"]].map(statHTML).join("");
   const nrm=A.filter(a=>a.type!=="flip");
-  $("#statNote").textContent="These figures cover the flip accounts."+(nrm.length?` Normal management account${nrm.length>1?"s":""} (${nrm.map(a=>"#"+a.n).join(", ")}) ${nrm.length>1?"are":"is"} shown in the account strip and the client results below.`:"")+(T.unreported?` ${T.unreported} in-progress account${T.unreported>1?"s have":" has"} no balance reported yet and ${T.unreported>1?"are":"is"} counted at $0 until one is entered, as in the tracker sheet.`:"");
+  $("#statNote").textContent="Flip accounts only; normal management accounts are listed separately in the archive."+(T.unreported?` ${T.unreported} in-progress account${T.unreported>1?"s have":" has"} no balance reported yet and ${T.unreported>1?"are":"is"} counted at $0 until one is entered, as in the tracker sheet.`:"");
   const cl={};A.forEach(a=>{if(a.client)(cl[a.client]=cl[a.client]||[]).push(a);});
   const ids=Object.keys(cl),earned=ids.filter(c=>cl[c].some(a=>a.state==="closed"&&a.profit>0)).length,
         blown=ids.filter(c=>cl[c].some(a=>a.label==="Blown")).length,share=calc(A).profit*CLIENT_SHARE;
@@ -604,7 +647,7 @@ function build(raw){
   }
   document.querySelectorAll("[data-count]").forEach(el=>{el.textContent=(+T[el.dataset.count]).toFixed(+el.dataset.dec||0);});
   document.querySelectorAll("[data-count],.stat .v:not(.na)").forEach(el=>{el.dataset.final=el.textContent;ioN.observe(el);});
-  trace();renderStrip();observe();
+  trace();render();renderStrip();observe();
   if($("#panel").classList.contains("on"))openPanel(Math.min(cur,view.length-1));
   $("#src").textContent=srcNote;buildWall();
 }
@@ -665,6 +708,39 @@ new IntersectionObserver(es=>{C.vis=es[0].isIntersecting;if(C.vis)runCandles();}
 addEventListener("resize",runCandles);
 
 $("#clientList").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const i=view.findIndex(a=>a.n===+b.dataset.n);if(i>=0)openPanel(i,b);};
+
+function chips(el,opts,get,set){
+  el.innerHTML=opts.map(o=>`<button data-v="${o[0]}" aria-pressed="${get()===o[0]}">${o[1]}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;set(b.dataset.v);el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();};
+}
+chips($("#fSort"),[["n","By number"],["roi","By ROI"],["profit","By profit"]],()=>fSort,v=>fSort=v);
+
+function render(){
+  const maxRoi=Math.max(...A.filter(a=>a.roi!==null).map(a=>Math.abs(a.roi)),1);
+  const srt=arr=>{const v=[...arr];if(fSort!=="n")v.sort((a,b)=>(b[fSort]??-Infinity)-(a[fSort]??-Infinity));return v;};
+  const vf=srt(A.filter(a=>a.type==="flip")),vn=srt(A.filter(a=>a.type!=="flip"));view=[...vf,...vn];
+  const cardOf=(a,i)=>{
+    const known=a.profit!==null,st=a.cls==="neg"?" neg":a.cls==="live"?" live":"";
+    return `<button class="card rc${st}" style="--d:${(i%3)*110}ms" data-i="${i}" aria-label="Open ${a.id}">
+     <div class="ct"><span class="no" aria-hidden="true">${String(a.n).padStart(2,"0")}</span><span class="tag ${a.cls}">${a.label}</span></div>
+     <div class="cid">${a.id}${a.clientId?" · <b>"+a.clientId+"</b>":""} · ${a.type==="flip"?"Flip account":"Normal management"}</div>
+     <div class="croi ${a.roi>0?"pos":a.roi<0?"neg":""}">${pct(a.roi)}</div>
+     <div class="bar">${a.roi===null?"":`<i class="${a.roi<0?"neg":""}" data-w="${Math.max(2,Math.abs(a.roi)/maxRoi*100)}"></i>`}</div>
+     <div class="cm"><span>${usd(a.deposit)} → ${known?usd(a.balance):"—"}</span><span>${a.days}${a.days===1?" day":" days"}${a.state==="closed"?"":" so far"}</span></div>
+     <div class="cdt">${dstr(a.start)} – ${a.state==="closed"&&a.end?dstr(a.end):"ongoing"}</div>
+     ${a.restartOf?`<div class="cdt rs">↻ Restart of ${acc2(a.restartOf)}: profits withdrawn</div>`:a.restartedAs?`<div class="cdt rs">Profits withdrawn, restarted as ${acc2(a.restartedAs)}</div>`:""}
+     <span class="go">View record →</span></button>`;};
+  $("#list").innerHTML=vf.map(cardOf).join("");
+  $("#listN").innerHTML=vn.map((a,i)=>cardOf(a,vf.length+i)).join("");
+  $("#normalSec").hidden=!vn.length;
+  if(vn.length){const c=calc(vn);$("#normalSum").innerHTML=[[c.count,"Normal management accounts"],[usd(c.dep),"Total deposited"],[usd(c.profit),"Net profit",c.profit>0?"pos":c.profit<0?"neg":""],[pct(c.roi),"ROI",c.roi>0?"pos":c.roi<0?"neg":""]].map(statHTML).join("");}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(i=>{i.style.width=i.dataset.w+"%";i.style.transform="scaleX(1)"})));
+  observe();
+}
+$("#list").onmousemove=e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");};
+$("#clientList").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const i=view.findIndex(a=>a.n===+b.dataset.n);if(i>=0)openPanel(i,b);};
+$("#list").onclick=$("#listN").onclick=e=>{const r=e.target.closest(".card");if(r)openPanel(+r.dataset.i,r);};
+$("#listN").onmousemove=$("#list").onmousemove;
 
 /* ---------- screenshots: Results/AC<n>/IMG.<ext> ---------- */
 const shotCache={};
@@ -850,7 +926,7 @@ function animateNum(el){
 }
 const ioN=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){animateNum(x.target);ioN.unobserve(x.target);}}),{threshold:.6});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;x.target.classList.add("in");io.unobserve(x.target);}),{threshold:.12});
-function observe(){document.querySelectorAll(".rv:not(.in)").forEach(el=>io.observe(el));}
+function observe(){document.querySelectorAll(".rv:not(.in),.rc:not(.in)").forEach(el=>io.observe(el));}
 
 /* ---------- live Google Sheet ---------- */
 function fetchTab(tab){
