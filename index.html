@@ -353,7 +353,6 @@ footer p{max-width:80ch;margin-inline:auto}
 
     <div class="acc-wrap">
       <div class="acc-strip" id="accStrip" role="group" aria-label="All account results"></div>
-      <p class="acc-hint" id="accHint"></p>
     </div>
 
     <div class="kpis" role="group" aria-label="Trading performance statistics">
@@ -489,7 +488,6 @@ footer p{max-width:80ch;margin-inline:auto}
   <div class="t">
     <a class="logo" href="#top" aria-label="GFX Trading, back to top"></a>
     <p>A record of execution.</p>
-    <div class="fl"><a href="#overview">Overview</a><a href="#accounts">Accounts</a><a href="#plan">Plan</a><a href="#about">About</a><a href="#contact">Contact</a></div>
     <div class="fl-legal" role="group" aria-labelledby="legalHd">
       <h3 id="legalHd">Legal &amp; Documentation</h3>
       <div class="fl"><a href="legal/terms-and-conditions/">Terms &amp; Conditions</a><a href="legal/privacy-policy/">Privacy Policy</a><a href="legal/risk-disclosure/">Risk Disclosure</a><a href="legal/investor-agreement/">Investor Agreement</a><a href="legal/profit-sharing-policy/">Profit Sharing Policy</a><a href="legal/withdrawal-payment-policy/">Withdrawal &amp; Payment Policy</a></div>
@@ -659,7 +657,6 @@ function renderStrip(){
     const k=a.state==="progress"?"live":a.profit>0?"win":a.profit<0?"lose":"";
     return `<button class="ac ${k}" style="--d:${150+Math.min(i,24)*40}ms" data-n="${a.n}" aria-label="Open ${a.id}, ${a.label}"><span class="an">#${String(a.n).padStart(2,"0")}</span><b>${pct(a.roi)}</b><i>${a.label}</i></button>`;
   }).join("");
-  $("#accHint").textContent=A.length+" accounts · tap any to open its record";
 }
 $("#accStrip").onclick=e=>{const b=e.target.closest(".ac");if(!b)return;const i=view.findIndex(a=>a.n===+b.dataset.n);if(i>=0)openPanel(i,b);};
 
