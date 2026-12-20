@@ -351,10 +351,6 @@ footer p{max-width:80ch;margin-inline:auto}
   <div class="hero-in">
     <h1><span><i>Every account.</i></span><span><i>Every result.</i></span></h1>
 
-    <div class="acc-wrap">
-      <div class="acc-strip" id="accStrip" role="group" aria-label="All account results"></div>
-    </div>
-
     <div class="kpis" role="group" aria-label="Trading performance statistics">
       <div class="kpi" style="--d:.45s"><div class="kv">64.5%</div><div class="kl">Win rate</div></div>
       <div class="kpi" style="--d:.6s"><div class="kv">+2.75%</div><div class="kl">Expectancy per trade</div></div>
@@ -488,8 +484,7 @@ footer p{max-width:80ch;margin-inline:auto}
   <div class="t">
     <a class="logo" href="#top" aria-label="GFX Trading, back to top"></a>
     <p>A record of execution.</p>
-    <div class="fl-legal" role="group" aria-labelledby="legalHd">
-      <h3 id="legalHd">Legal &amp; Documentation</h3>
+    <div class="fl-legal" role="group" aria-label="Legal and documentation">
       <div class="fl"><a href="legal/terms-and-conditions/">Terms &amp; Conditions</a><a href="legal/privacy-policy/">Privacy Policy</a><a href="legal/risk-disclosure/">Risk Disclosure</a><a href="legal/investor-agreement/">Investor Agreement</a><a href="legal/profit-sharing-policy/">Profit Sharing Policy</a><a href="legal/withdrawal-payment-policy/">Withdrawal &amp; Payment Policy</a></div>
     </div>
     <div class="socials mini" aria-label="Social links"><a class="soc ig" href="https://www.instagram.com/fxkaveeja/" target="_blank" rel="noopener" aria-label="Instagram"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="17.2" cy="6.8" r="1.25" fill="#fff"/></svg></span><span>Instagram<small>@fxkaveeja</small></span></a><a class="soc tg" href="https://t.me/fxkaveeja" target="_blank" rel="noopener" aria-label="Telegram"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M9.04 15.6l-.37 4.06c.53 0 .76-.23 1.04-.5l2.5-2.4 5.18 3.8c.95.52 1.62.25 1.88-.88l3.4-15.9c.3-1.4-.5-1.95-1.43-1.6L1.3 10.1c-1.36.53-1.34 1.3-.23 1.64l5.1 1.6 11.84-7.46c.56-.34 1.07-.15.65.2z"/></svg></span><span>Telegram<small>@fxkaveeja</small></span></a><a class="soc dc" href="https://discord.gg/pNTEeUMAj" target="_blank" rel="noopener" aria-label="Discord"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></span><span>Discord<small>Join the server</small></span></a></div>
@@ -645,7 +640,7 @@ function build(raw){
   }
   document.querySelectorAll("[data-count]").forEach(el=>{el.textContent=(+T[el.dataset.count]).toFixed(+el.dataset.dec||0);});
   document.querySelectorAll("[data-count],.stat .v:not(.na)").forEach(el=>{el.dataset.final=el.textContent;ioN.observe(el);});
-  trace();render();renderStrip();observe();
+  trace();render();observe();
   if($("#panel").classList.contains("on"))openPanel(Math.min(cur,view.length-1));
   $("#src").textContent=srcNote;buildWall();
 }
@@ -658,7 +653,6 @@ function renderStrip(){
     return `<button class="ac ${k}" style="--d:${150+Math.min(i,24)*40}ms" data-n="${a.n}" aria-label="Open ${a.id}, ${a.label}"><span class="an">#${String(a.n).padStart(2,"0")}</span><b>${pct(a.roi)}</b><i>${a.label}</i></button>`;
   }).join("");
 }
-$("#accStrip").onclick=e=>{const b=e.target.closest(".ac");if(!b)return;const i=view.findIndex(a=>a.n===+b.dataset.n);if(i>=0)openPanel(i,b);};
 
 /* hero candles (background only). Their rise/fall follows cumulative net profit, but no profit line or label is drawn. */
 function trace(){
