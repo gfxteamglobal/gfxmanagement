@@ -733,62 +733,55 @@ $("#clientList").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cons
 $("#list").onclick=$("#listN").onclick=e=>{const r=e.target.closest(".card");if(r)openPanel(+r.dataset.i,r);};
 $("#listN").onmousemove=$("#list").onmousemove;
 
-/* ---------- screenshots: Results/AC<n>/IMG.<ext> ---------- */
+/* ---------- screenshots: Results/AC<n>/IMG.<ext>  (normal management: IMG1 + IMG2) ---------- */
 const shotCache={};
-const probe=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u;});
-const shotPath=n=>`${IMG_DIR}/${IMG_FOLDER}${n}/${IMG_NAME}.${IMG_EXTS[0]}`;
 let shotExt=IMG_EXTS[0];
-/* resolves with the first address that loads, without waiting for the failures */
-const firstOk=urls=>Promise.any(urls.map(u=>probe(u).then(ok=>ok?u:Promise.reject()))).catch(()=>null);
-async function findShot(n){
-  const dir=`${IMG_DIR}/${IMG_FOLDER}${n}/`,usual=`${dir}${IMG_NAME}.${shotExt}`;
-  if(await probe(usual))return [usual];
-  let hit=await firstOk(IMG_EXTS.filter(x=>x!==shotExt).map(x=>`${dir}${IMG_NAME}.${x}`));
-  if(hit){shotExt=hit.split(".").pop();return [hit];}
-  const folders=[`${IMG_FOLDER}${n}`,`${IMG_FOLDER.toLowerCase()}${n}`,`${IMG_FOLDER}${String(n).padStart(2,"0")}`,`${IMG_FOLDER} ${n}`],urls=[];
-  folders.forEach(f=>[IMG_NAME,IMG_NAME.toLowerCase()].forEach(m=>IMG_EXTS.forEach(x=>urls.push(`${IMG_DIR}/${encodeURI(f)}/${m}.${x}`))));
-  hit=await firstOk(urls);
-  return hit?[hit]:[];
+const shotNames=n=>A[n-1]&&A[n-1].type==="normal"?[IMG_NAME+"1",IMG_NAME+"2"]:[IMG_NAME];
+const shotPath=n=>shotNames(n).map(m=>`${IMG_DIR}/${IMG_FOLDER}${n}/${m}.${IMG_EXTS[0]}`).join(" and ");
+
+/* loads one address; resolves with it if the image exists */
+const probe=u=>new Promise((ok,fail)=>{const i=new Image();i.decoding="async";i.onload=()=>ok(u);i.onerror=fail;i.src=u;});
+const firstOk=urls=>Promise.any(urls.map(probe)).catch(()=>null);
+
+async function findOne(n,name){
+  const dir=`${IMG_DIR}/${IMG_FOLDER}${n}/`,first=shotExt;
+  let hit=await firstOk([`${dir}${name}.${first}`]);
+  if(!hit)hit=await firstOk(IMG_EXTS.filter(x=>x!==first).map(x=>`${dir}${name}.${x}`));
+  if(!hit){
+    const folders=[`${IMG_FOLDER}${n}`,`${IMG_FOLDER.toLowerCase()}${n}`,`${IMG_FOLDER}${String(n).padStart(2,"0")}`,`${IMG_FOLDER} ${n}`],urls=[];
+    folders.forEach(f=>[name,name.toLowerCase()].forEach(m=>IMG_EXTS.forEach(x=>urls.push(`${IMG_DIR}/${encodeURI(f)}/${m}.${x}`))));
+    hit=await firstOk(urls);
+  }
+  if(hit)shotExt=hit.split(".").pop();
+  return hit;
 }
+
 function loadShots(n){
   if(SHOTS[n])return Promise.resolve(SHOTS[n]);
-  if(!shotCache[n])shotCache[n]=findShot(n).then(l=>{if(!l.length)delete shotCache[n];return l;});
+  if(!shotCache[n]){
+    const names=shotNames(n);
+    /* IMG1 and IMG2 load at the same time */
+    shotCache[n]=Promise.all(names.map(m=>findOne(n,m))).then(list=>{
+      const found=list.filter(Boolean);
+      if(found.length<names.length)delete shotCache[n];   /* retry a missing one next time */
+      return found;
+    });
+  }
   return shotCache[n];
 }
 
-/* ---------- results wall (auto-scrolling marquee) ---------- */
-let wallKey="";
-function buildWall(){
-  const wins=A.filter(a=>a.profit>0).sort((a,b)=>b.n-a.n),sec=$("#wins"),mt=$("#mt");
-  if(!wins.length){sec.hidden=true;return;}
-  const key=wins.map(a=>a.n+":"+a.balance).join("|");if(key===wallKey)return;wallKey=key;sec.hidden=false;
-  const card=a=>`<button class="wc" data-n="${a.n}" aria-label="Open ${a.id}">
-    <div class="wh"><span class="wn">${a.id}</span><span class="tag ${a.cls}">${a.label}</span></div>
-    <p class="wt">${a.clientId?a.clientId+" · ":""}${usd(a.deposit)} → ${usd(a.balance)}</p>
-    <div class="wimg wait" data-shot="${a.n}"></div>
-    <div class="wf"><span class="g">${pct(a.roi)}</span><span class="g">${a.profit>0?"+":""}${usd(a.profit)}</span><span>${a.days}${a.days===1?" day":" days"}</span></div></button>`;
-  const wall=$(".marq"),step=wallStep(),w=step-18;
-  mt.innerHTML=wins.map(card).join("");
-  const base=[...mt.children];
-  if(reduce){wall.classList.add("static","on");W.items=base;fillShots(wins);return;}
-  wall.classList.remove("static");
-  const k=Math.max(1,Math.ceil((wall.clientWidth+2*step)/(base.length*step)));
-  for(let c=1;c<k;c++)base.forEach(el=>{const cl=el.cloneNode(true);cl.tabIndex=-1;cl.setAttribute("aria-hidden","true");mt.appendChild(cl);});
-  W.items=[...mt.children];W.items.forEach(el=>el.style.width=w+"px");W.mid=null;
-  wall.style.height=(base[0].offsetHeight+120)+"px";
-  paintWall();wall.classList.add("on");wallRun(W.vis);
-  fillShots(wins);
+/* preload before it is needed: on hover or touch */
+function preloadFrom(e){
+  const el=e.target.closest&&e.target.closest(".card,.wc,.chip");if(!el)return;
+  const a=el.dataset.i!==undefined?view[+el.dataset.i]:A[+el.dataset.n-1];
+  if(a)loadShots(a.n);
 }
-function fillShots(wins){
-  wins.forEach(async a=>{
-    const src=(await loadShots(a.n))[0],img=new Image();
-    if(src){img.src=src;try{await img.decode();}catch(e){}}
-    document.querySelectorAll(`.wimg[data-shot="${a.n}"]`).forEach(box=>{
-      box.classList.remove("wait");
-      box.innerHTML=src?`<img src="${src}" draggable="false" decoding="async" alt="MT5 profit screenshot for ${a.id}">`:`<span style="color:var(--mute);font-size:13px">Screenshot not found</span>`;
-    });
-  });
-}
+document.addEventListener("pointerover",preloadFrom,{passive:true});
+document.addEventListener("pointerdown",preloadFrom,{passive:true});
+/* while a record is open, preload the previous and next ones */
+document.addEventListener("click",()=>setTimeout(()=>{
+  if($("#panel").classList.contains("on"))[view[cur-1],view[cur+1]].forEach(x=>x&&loadShots(x.n));
+},0),true);
 /* curved 3D wall: centre card big, sides small and tilted away */
 const W={items:[],off:0,v:46,last:0,raf:0,drag:null,mid:null,vis:false};
 const wallStep=()=>(innerWidth<=560?286:340)+18;
