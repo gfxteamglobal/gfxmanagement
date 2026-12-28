@@ -782,6 +782,40 @@ document.addEventListener("pointerdown",preloadFrom,{passive:true});
 document.addEventListener("click",()=>setTimeout(()=>{
   if($("#panel").classList.contains("on"))[view[cur-1],view[cur+1]].forEach(x=>x&&loadShots(x.n));
 },0),true);
+
+/* ---------- results wall (auto-scrolling marquee) ---------- */
+let wallKey="";
+function buildWall(){
+  const wins=A.filter(a=>a.profit>0).sort((a,b)=>b.n-a.n),sec=$("#wins"),mt=$("#mt");
+  if(!wins.length){sec.hidden=true;return;}
+  const key=wins.map(a=>a.n+":"+a.balance).join("|");if(key===wallKey)return;wallKey=key;sec.hidden=false;
+  const card=a=>`<button class="wc" data-n="${a.n}" aria-label="Open ${a.id}">
+    <div class="wh"><span class="wn">${a.id}</span><span class="tag ${a.cls}">${a.label}</span></div>
+    <p class="wt">${a.clientId?a.clientId+" · ":""}${usd(a.deposit)} → ${usd(a.balance)}</p>
+    <div class="wimg wait" data-shot="${a.n}"></div>
+    <div class="wf"><span class="g">${pct(a.roi)}</span><span class="g">${a.profit>0?"+":""}${usd(a.profit)}</span><span>${a.days}${a.days===1?" day":" days"}</span></div></button>`;
+  const wall=$(".marq"),step=wallStep(),w=step-18;
+  mt.innerHTML=wins.map(card).join("");
+  const base=[...mt.children];
+  if(reduce){wall.classList.add("static","on");W.items=base;fillShots(wins);return;}
+  wall.classList.remove("static");
+  const k=Math.max(1,Math.ceil((wall.clientWidth+2*step)/(base.length*step)));
+  for(let c=1;c<k;c++)base.forEach(el=>{const cl=el.cloneNode(true);cl.tabIndex=-1;cl.setAttribute("aria-hidden","true");mt.appendChild(cl);});
+  W.items=[...mt.children];W.items.forEach(el=>el.style.width=w+"px");W.mid=null;
+  wall.style.height=(base[0].offsetHeight+120)+"px";
+  paintWall();wall.classList.add("on");wallRun(W.vis);
+  fillShots(wins);
+}
+function fillShots(wins){
+  wins.forEach(async a=>{
+    const src=(await loadShots(a.n))[0],img=new Image();
+    if(src){img.src=src;try{await img.decode();}catch(e){}}
+    document.querySelectorAll(`.wimg[data-shot="${a.n}"]`).forEach(box=>{
+      box.classList.remove("wait");
+      box.innerHTML=src?`<img src="${src}" draggable="false" decoding="async" alt="MT5 profit screenshot for ${a.id}">`:`<span style="color:var(--mute);font-size:13px">Screenshot not found</span>`;
+    });
+  });
+}
 /* curved 3D wall: centre card big, sides small and tilted away */
 const W={items:[],off:0,v:46,last:0,raf:0,drag:null,mid:null,vis:false};
 const wallStep=()=>(innerWidth<=560?286:340)+18;
