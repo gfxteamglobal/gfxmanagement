@@ -239,6 +239,10 @@ footer .gfx-text{font-size:40px}
 .lb.on{opacity:1;visibility:visible}.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
 
 /* plan */
+.cd{position:fixed;top:calc(88px + env(safe-area-inset-top,0px));right:var(--pad);z-index:19;padding:8px 16px;border-radius:16px;background:#fff;border:1px solid var(--amber);box-shadow:var(--shadow);text-align:center}
+.cd small{display:block;font-size:11.5px;color:var(--amber-ink)}
+.cd b{font:700 18px var(--display);white-space:nowrap}
+@media(max-width:760px){.hero{padding-top:160px}}
 .pc .upd{margin-top:18px;padding:14px 16px;border-radius:14px;border-left:4px solid var(--amber);background:rgba(217,154,30,.12);color:var(--ink);font-size:14.5px}
 .upd strong{display:block;color:var(--amber-ink);margin-bottom:2px}
 .plans2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
@@ -347,7 +351,10 @@ footer p{max-width:80ch;margin-inline:auto}
     <button class="burger" id="burger" aria-expanded="false" aria-controls="links">Menu</button>
   </div>
 </nav>
-
+<div class="cd" id="cd">
+  <small>$50 flip minimum ends in</small>
+  <b id="cdTime" role="timer"></b>
+</div>
 <header class="hero" id="top">
   <div class="chart" aria-hidden="true"><canvas id="candles"></canvas></div>
   <div class="hero-in">
@@ -420,7 +427,7 @@ footer p{max-width:80ch;margin-inline:auto}
   <span class="pt">Flip accounts</span>
   <div class="pp">$50</div>
   <p>Deposit per account. Small deposits run through the flip strategy. Results are wide: a few large multiples, and a full loss when an account is blown.</p>
-  <p class="upd" role="note"><strong>Important update</strong>From 10 January 2027, the minimum deposit for flip accounts increases to $100.</p>
+  <p class="upd" role="note"><strong>Important update</strong>The $50 minimum is available until the end of 10 January 2027. From 11 January 2027, the minimum deposit for flip accounts is $100.</p>
 </article>
     <article class="pc rv"><span class="pt">Normal management</span><div class="pp">$400<small> minimum</small></div><p>Minimum deposit. Accounts managed through the normal management strategy. The profit split and all other terms are the same as the flip plan.</p></article>
   </div>
@@ -992,7 +999,17 @@ srcNote="Data snapshot of "+dstr(SNAPSHOT_DATE)+".";
 document.querySelectorAll(".kv").forEach(el=>{el.dataset.final=el.textContent;ioN.observe(el);});
 build(SNAPSHOT);
 if(SHEET_ID){refresh();setInterval(refresh,REFRESH_MIN*60000);}
-
+(function(){
+  const end=new Date("2027-01-11T00:00:00+05:30").getTime(); // Sri Lanka time
+  const pad=n=>String(n).padStart(2,"0");
+  function tick(){
+    const s=Math.floor((end-Date.now())/1000);
+    if(s<=0){$("#cd").hidden=true;clearInterval(timer);return;}
+    $("#cdTime").textContent=`${Math.floor(s/86400)}d ${pad(Math.floor(s/3600)%24)}h ${pad(Math.floor(s/60)%60)}m ${pad(s%60)}s`;
+  }
+  const timer=setInterval(tick,1000);
+  tick();
+})();
 </script>
 </body>
 </html>
